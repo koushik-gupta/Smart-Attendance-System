@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Account Verification | Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .otp-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+            letter-spacing: 0.5em;
+        }
+        .resend-container {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .resend-link {
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .resend-link.disabled {
+            color: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="onboarding-card">
+            <div class="form-container">
+                <!-- CORRECTED: The form action now correctly points to the unified OTP validation route -->
+                <form action="{{ validation_url or url_for('auth.validate_otp') }}" method="POST" class="onboarding-form">
+                    <h1 class="onboarding-form-title">Account Verification</h1>
+                    
+                    <p class="onboarding-form-subtitle">
+                        We’ve sent a 6-digit code to your email address:
+                        <!-- This will safely display the email for any user in the verification process -->
+                        <strong>{{ (session.get('pending_verification') or session.get('pending_signup_data') or session.get('pending_teacher_verification')).email or 'your email' }}</strong>
+                    </p>
+
+                    <div class="form-group">
+                        <label for="code">Verification Code</label>
+                        <input
+                            type="text"
+                            id="code"
+                            name="otp"
+                            class="otp-input"
+                            placeholder="------"
+                            required
+                            minlength="6"
+                            maxlength="6"
+                            inputmode="numeric"
+                            pattern="[0-9]{6}"
+                        >
+                    </div>
+
+                    <button type="submit">
+                        <i class="fas fa-check-circle"></i> Verify Account
+                    </button>
+
+                    <div class="resend-container">
+                        Didn't receive a code? 
+                        <a id="resend-link" class="resend-link">Resend Code</a>
+                        <span id="cooldown-timer"></span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const resendLink = document.getElementById('resend-link');
+        const cooldownTimer = document.getElementById('cooldown-timer');
+        let cooldown = 60; // Cooldown in seconds
+
+        function startCooldown() {
+            resendLink.classList.add('disabled');
+            let timer = cooldown;
+            cooldownTimer.textContent = ` (wait ${timer}s)`;
+
+            const interval = setInterval(() => {
+                timer--;
+                cooldownTimer.textContent = ` (wait ${timer}s)`;
+                if (timer <= 0) {
+                    clearInterval(interval);
+                    cooldownTimer.textContent = '';
+                    resendLink.classList.remove('disabled');
+                }
+            }, 1000);
+        }
+
+        resendLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (this.classList.contains('disabled')) {
+                return;
+            }
+
+            fetch("{{ url_for('auth.resend_otp') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message); // A simple alert to give feedback
+                if (data.status === 'success') {
+                    startCooldown();
+                }
+            });
+        });
+        
+        // Start the cooldown timer when the page loads
+        startCooldown();
+    });
+    </script>
+</body>
+</html>

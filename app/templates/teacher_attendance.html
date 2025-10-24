@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Attendance{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Manage Student Attendance</h2>
+                <a href="{{ url_for('teacher.teacher_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-filter"></i> Select Class and Date</h4>
+                </div>
+                <div class="card-body">
+                    <form id="attendance-filter-form" class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label for="subject-select" class="form-label">Subject</label>
+                            <select id="subject-select" class="form-select" required>
+                                <option value="" disabled selected>-- Select a Subject --</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="section-select" class="form-label">Section</label>
+                            <select id="section-select" class="form-select" required>
+                                <option value="" disabled selected>-- Select --</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date-select" class="form-label">Date</label>
+                            <input type="date" id="date-select" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Fetch</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="attendance-results-card" class="card" style="display: none;">
+                <div class="card-header">
+                    <h4>Attendance Records</h4>
+                </div>
+                <div class="card-body">
+                    <div id="message-box" class="message-box mb-3" style="display: none;"></div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Enrollment No</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <button id="finalize-btn" class="btn btn-success"><i class="fas fa-check-circle"></i> Finalize Attendance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pass URLs from Flask to our JavaScript file
+    window.FETCH_ATTENDANCE_URL = "{{ url_for('teacher.get_attendance_for_subject') }}";
+    window.UPDATE_ATTENDANCE_URL = "{{ url_for('teacher.update_attendance') }}";
+    window.FINALIZE_ATTENDANCE_URL = "{{ url_for('teacher.finalize_attendance') }}";
+</script>
+<script src="{{ url_for('static', filename='js/teacher_attendance.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+# ----------------------------
+# Python and Flask
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+*.log
+instance/
+*.bak
+
+# ----------------------------
+# Environment and Config
+# ----------------------------
+.env
+.env.*
+*.secret
+secrets.json
+
+# ----------------------------
+# IDE and Editor
+# ----------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ----------------------------
+# System files
+# ----------------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------------
+# Compiled and temporary files
+# ----------------------------
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+pip-wheel-metadata/
+
+# ----------------------------
+# Virtual environment folders
+# ----------------------------
+venv/
+env/
+.venv/
+ENV/
+
+# ----------------------------
+# PyInstaller
+# ----------------------------
+*.spec
+
+# ----------------------------
+# Flask-related cache/temp
+# ----------------------------
+*.pid
+*.coverage
+.cache/
+.coverage.*
+nosetests.xml
+htmlcov/
+celerybeat-schedule
+celerybeat.pid
+
+# ----------------------------
+# Local data / Face data / models
+# ----------------------------
+app/static/face_data/
+app/data/*.dat
+app/data/*.xml
+
+# ----------------------------
+# OS-generated files
+# ----------------------------
+ehthumbs.db
+Icon?

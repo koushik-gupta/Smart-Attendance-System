@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}System Audit Log{% endblock %}
+
+{% block head_extra %}
+<style>
+    .log-table th {
+        white-space: nowrap;
+    }
+    .log-table td {
+        vertical-align: middle;
+    }
+    .log-action {
+        font-family: monospace;
+        font-weight: bold;
+        padding: 0.2em 0.4em;
+        margin: 0;
+        font-size: 90%;
+        background-color: rgba(27,31,35,.05);
+        border-radius: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-history"></i> System Audit Log</h2>
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Logs Table Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h4>Recent System Activity</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Displaying the last 200 recorded actions.</p>
+                    <div class="table-responsive">
+                        <table class="table table-striped log-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                <tr>
+                                    <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        {{ log.user_name or 'System' }}<br>
+                                        <small class="text-muted">{{ log.user_email or '' }}</small>
+                                    </td>
+                                    <td><code class="log-action">{{ log.action }}</code></td>
+                                    <td>{{ log.details }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No audit logs found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

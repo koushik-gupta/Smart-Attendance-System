@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <header class="dashboard-header">
+        <div class="user-profile">
+            <h2 class="user-greeting">Teacher Dashboard</h2>
+            <p class="user-info">Welcome, {{ session.get('user_name', 'Teacher') }}!</p>
+        </div>
+        <div class="quick-stats">
+            <div class="stat-card">
+                <i class="fas fa-calendar-day icon"></i>
+                <div class="stat-text">
+                    <span class="stat-value">{{ todays_schedule|length }}</span>
+                    <span class="stat-label">Classes Today</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-clock"></i> Today's Schedule ({{ now().strftime('%A, %d %B %Y') }})</h4>
+                </div>
+                <div class="card-body">
+                    <div id="session-message-box" class="message-box" style="display: none;"></div>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Time Slot</th>
+                                    <th>Subject</th>
+                                    <th>Section</th>
+                                    <th class="text-center">Attendance Session</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in todays_schedule %}
+                                <tr>
+                                    <td>{{ item.time_slot }}</td>
+                                    <td>{{ item.subject_name }} ({{ item.subject_code }})</td>
+                                    <td>{{ item.section }}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm start-session-btn {{ 'btn-success' if not item.is_active else 'btn-secondary' }}"
+                                                data-subject-id="{{ item.subject_id }}"
+                                                data-section="{{ item.section }}"
+                                                data-schedule-id="{{ item.schedule_id }}"
+                                                {{ 'disabled' if item.is_active }}>
+                                            <i class="fas {{ 'fa-play-circle' if not item.is_active else 'fa-check-circle' }}"></i>
+                                            <span class="btn-text">
+                                                {% if item.is_active %}
+                                                    Session Live
+                                                {% else %}
+                                                    Start Session
+                                                {% endif %}
+                                            </span>
+                                        </button>
+                                        <div class="countdown-timer" id="timer-{{ item.schedule_id }}" style="font-size: 0.8rem; color: #555;"></div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No classes scheduled for today.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-cogs"></i> Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('teacher.view_attendance') }}" class="btn btn-primary">
+                            <i class="fas fa-user-check"></i> Manage Attendance
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-user-cog"></i> Account Settings</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text small">Export your weekly class schedule to your personal calendar.</p>
+                    <a href="{{ url_for('teacher.export_schedule') }}" class="btn btn-info w-100 mb-3">
+                        <i class="fas fa-calendar-alt"></i> Export Schedule (.ics)
+                    </a>
+                    <hr>
+                    <p class="card-text small">Permanently delete your account and all associated data. This action cannot be undone.</p>
+                    <form action="{{ url_for('teacher.delete_account') }}" method="POST" onsubmit="return confirm('Are you absolutely sure you want to delete your account? All your data will be permanently lost.');">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-trash-alt"></i> Delete My Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pass the API URL to the JavaScript file
+    window.START_SESSION_URL = "{{ url_for('teacher.start_attendance_session') }}";
+</script>
+<script src="{{ url_for('static', filename='js/teacher_dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+
+    <header class="dashboard-header">
+        <div class="user-profile">
+            <h2 class="user-greeting">Welcome, {{ data.user.name }}!</h2>
+            <p class="user-info">{{ data.user.email }} | Enrollment No: {{ data.user.enrollment_no }}</p>
+            <p class="user-info">{{ data.user.department }} | Year {{ data.user.year }} | Semester {{ data.user.semester }}</p>
+        </div>
+        <div class="quick-stats">
+            <div class="stat-card">
+                <i class="fas fa-percent icon"></i>
+                <div class="stat-text">
+                    <span class="stat-value">{{ data.overall_percentage }}%</span>
+                    <span class="stat-label">Overall Attendance</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="far fa-calendar-check icon"></i>
+                <div class="stat-text">
+                    <span class="stat-value">{{ data.classes_attended }} / {{ data.total_classes }}</span>
+                    <span class="stat-label">Classes Attended</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="row main-content-row">
+        <div class="col-md-8">
+            <div class="card attendance-card">
+                <div class="card-header">
+                    <h3>Daily Schedule & Attendance</h3>
+                    <span class="card-subtitle">{{ data.today_date }}</span>
+                </div>
+                <div class="card-body">
+                    <div id="attendance-message-box" class="message-box" style="display: none;"></div>
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-table-body">
+                            {% for item in data.daily_schedule %}
+                            <tr data-subject-id="{{ item.subject_id }}">
+                                <td>{{ item.time_slot }}</td>
+                                <td>{{ item.subject_name }}</td>
+                                <td class="status-cell status-{{ item.status|lower }}">{{ item.status }}</td>
+                                <td>
+                                    {% if item.status == 'Present' %}
+                                        <span class="badge bg-success">Marked</span>
+                                    {% elif item.is_finalized %}
+                                        <span class="badge bg-secondary">Closed</span>
+                                    {% elif item.is_active %}
+                                        <button class="btn btn-action mark-attendance-btn"
+                                                data-subject-id="{{ item.subject_id }}"
+                                                data-subject-name="{{ item.subject_name }}">
+                                            <i class="fas fa-camera"></i> Mark Attendance
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-action-disabled" disabled>
+                                            <i class="fas fa-hourglass-start"></i> Pending Session
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No classes scheduled for today.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card video-card" id="video-card" style="display: none;">
+                <div class="card-header"><h3>Automated Attendance Scan</h3></div>
+                <div class="card-body text-center">
+                    <div id="scan-instructions" class="scan-instructions-box">Look Straight</div>
+                    <video id="video-feed" width="100%" height="auto" autoplay playsinline></video>
+                    <button id="cancel-btn" class="btn btn-danger mt-3"><i class="fas fa-times"></i> Cancel</button>
+                </div>
+            </div>
+
+            <div class="card attendance-breakdown-card">
+                <div class="card-header">
+                    <h3>Subject Attendance Breakdown</h3>
+                </div>
+                <div class="card-body">
+                    <div class="subject-list">
+                        {% for subject in data.attendance_summary %}
+                        <a href="{{ url_for('student.subject_attendance_detail', subject_id=subject.subject_id) }}" class="subject-item-link">
+                            <div class="subject-item">
+                                <span class="subject-name">
+                                    {{ subject.subject_name }}
+                                    {% if subject.is_low %}
+                                        <i class="fas fa-exclamation-triangle text-danger" title="Low Attendance"></i>
+                                    {% endif %}
+                                </span>
+                                <div class="attendance-bar-container">
+                                    <div class="attendance-bar {% if subject.is_low %}bg-danger{% endif %}" style="width: {{ subject.percentage }}%;"></div>
+                                </div>
+                                <span class="percentage-label">{{ subject.percentage }}%</span>
+                                {% if subject.is_low and subject.needed_classes > 0 %}
+                                    <span class="needed-classes-label">
+                                        Attend next <strong>{{ subject.needed_classes }}</strong> class(es) to reach 75%
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        {% else %}
+                        <p class="text-center">No attendance data available yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card notices-card">
+                <div class="card-header"><h3>Notices</h3></div>
+                <div class="card-body">
+                    <ul class="notices-list">
+                        {% for notice in data.notices %}
+                        <li class="notice-item" data-notice-id="{{ notice.id }}">
+                            <h4>{{ notice.title }}</h4>
+                            <p>{{ notice.content }}</p>
+                            <span class="notice-date">{{ notice.date_published.strftime('%B %d, %Y') }}</span>
+                            <button class="delete-notice-btn">
+                                <div class="trash"><div class="top"><div class="paper"></div></div><div class="box"></div><div class="check"><svg viewBox="0 0 8 6"><polyline points="1 3.4 2.71428571 5 7 1"></polyline></svg></div></div>
+                                <span>Dismiss</span>
+                            </button>
+                        </li>
+                        {% else %}
+                        <p class="text-center">No new notices.</p>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card calendar-card">
+                <div class="card-header"><h3>Upcoming Holidays & Exams</h3></div>
+                <div class="card-body">
+                    <ul class="calendar-list">
+                        {% for event in data.academic_calendar %}
+                        <li>
+                            <span class="event-date">{{ event.event_date.strftime('%b %d') }}</span>
+                            <p class="event-name">{{ event.event_name }}</p>
+                        </li>
+                        {% else %}
+                        <p class="text-center">No upcoming events.</p>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card account-settings-card">
+                <div class="card-header"><h3>Account Settings</h3></div>
+                <div class="card-body">
+                    <p>Export your weekly class schedule to your personal calendar.</p>
+                    <a href="{{ url_for('student.export_schedule') }}" class="btn btn-info w-100 mb-3">
+                        <i class="fas fa-calendar-alt"></i> Export Schedule (.ics)
+                    </a>
+                    <hr>
+                    <p class="mt-3">Permanently delete your account and all associated data. This action cannot be undone.</p>
+                    <button id="delete-account-btn" class="btn btn-danger w-100">
+                        <i class="fas fa-trash-alt"></i> Delete My Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pass the API URL to the JavaScript file
+    window.MARK_ATTENDANCE_URL = "{{ url_for('student.mark_attendance') }}";
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

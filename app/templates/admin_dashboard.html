@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container">
+
+    <header class="dashboard-header">
+        <div class="user-profile">
+            <h2 class="user-greeting">Admin Dashboard</h2>
+            <p class="user-info">Manage the attendance system.</p>
+        </div>
+        <div class="quick-stats">
+            <div class="stat-card">
+                <i class="fas fa-user-graduate icon"></i>
+                <div class="stat-text">
+                    <span class="stat-value">{{ data.student_count }}</span>
+                    <span class="stat-label">Total Students</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chalkboard-teacher icon"></i>
+                <div class="stat-text">
+                    <span class="stat-value">{{ data.teacher_count }}</span>
+                    <span class="stat-label">Total Teachers</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-robot icon"></i>
+                <div class="stat-text">
+                    <span id="model-status" class="stat-value">{{ data.model_status }}</span>
+                    <span class="stat-label">Face Model Status</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="row">
+        <div class="col-12">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card navigation-card">
+                <div class="card-body d-flex flex-wrap justify-content-start gap-2">
+                    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary"><i class="fas fa-users-cog"></i> Manage Users</a>
+                    <a href="{{ url_for('admin.manage_departments') }}" class="btn btn-info"><i class="fas fa-building"></i> Manage Departments</a>
+                    <a href="{{ url_for('admin.manage_beacons') }}" class="btn btn-warning"><i class="fas fa-broadcast-tower"></i> Manage Beacons</a>
+                    <a href="{{ url_for('admin.manage_assignments') }}" class="btn btn-success"><i class="fas fa-link"></i> Assign Subjects</a>
+                    <a href="{{ url_for('admin.reports_page') }}" class="btn btn-secondary"><i class="fas fa-file-alt"></i> Reports</a>
+                    <a href="{{ url_for('admin.view_audit_logs') }}" class="btn btn-dark"><i class="fas fa-history"></i> System Logs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row main-content-row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="admin-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="enroll-tab" data-bs-toggle="tab" data-bs-target="#enroll-panel" type="button" role="tab">Student Enrollment</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="manage-tab" data-bs-toggle="tab" data-bs-target="#manage-panel" type="button" role="tab">Manage Records</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule-panel" type="button" role="tab">Schedules & Routines</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body tab-content" id="admin-tabs-content">
+                    <div class="tab-pane fade show active" id="enroll-panel" role="tabpanel">
+                        <div id="enrollment-card">
+                            <h4 class="mb-3">Step 1: Enroll Student Face</h4>
+                            <div id="enrollment-message-box" class="message-box" style="display: none;"></div>
+                            <div class="input-group">
+                                <input type="text" id="student-id-input" placeholder="Enter Enrollment No." class="form-control">
+                                <button id="enroll-btn" class="btn btn-action">Start Enrollment</button>
+                            </div>
+                        </div>
+                        <div class="video-card mt-3" id="video-card" style="display: none;">
+                            <h4 class="mb-3">Step 2: Live Camera Feed</h4>
+                            <div class="text-center position-relative p-0 border rounded">
+                                <div id="instruction-overlay" class="instruction-overlay">
+                                    <h4 id="instruction-text">Look Straight</h4>
+                                </div>
+                                <video id="video-feed" width="100%" height="auto" autoplay playsinline></video>
+                                <div class="progress-container p-3">
+                                    <p id="progress-label" class="mb-1">Capturing images... (0/5)</p>
+                                    <div class="progress">
+                                        <div id="capture-progress" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-top">
+                                      <button id="cancel-btn" class="btn btn-danger mt-2"><i class="fas fa-times"></i> Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="train-card" class="mt-3" style="display: none;">
+                            <h4 class="mb-3">Step 3: Train Model</h4>
+                            <div class="text-center border rounded p-3">
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i> <span id="enrollment-success-message"></span>
+                                </div>
+                                <p>Click the button below to train the model with the new face data. This is required for the new student to be recognized.</p>
+                                <button id="train-model-btn" class="btn btn-primary"><i class="fas fa-brain"></i> Train Face Recognition Model</button>
+                                <div id="train-message-box" class="message-box mt-3" style="display: none;"></div>
+                                <hr>
+                                <button id="enroll-another-btn" class="btn btn-secondary mt-3"><i class="fas fa-user-plus"></i> Enroll Another Student</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="manage-panel" role="tabpanel">
+                        <div id="view-students-card" class="mb-4">
+                            <h4 class="mb-3">View & Manage Student Records</h4>
+                            <div id="view-students-message-box" class="message-box" style="display: none;"></div>
+                            <form id="filter-students-form">
+                                <div class="form-group row-inputs">
+                                    <select name="department" id="view-department" class="form-control">
+                                        <option value="">Any Department</option><option value="CSE">CSE</option><option value="IT">IT</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="ME">ME</option>
+                                    </select>
+                                    <select name="year" id="view-year" class="form-control">
+                                        <option value="">Any Year</option><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option>
+                                    </select>
+                                    <select name="section" id="view-section" class="form-control">
+                                        <option value="">Any Section</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                                    </select>
+                                </div>
+                                <div class="text-right mt-3">
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search Students</button>
+                                </div>
+                            </form>
+                            <hr>
+                            <div id="student-results-container" class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-striped table-sm">
+                                    <thead><tr><th>Enrollment No</th><th>Student Name</th><th>Batch</th><th>Status</th><th>Action</th></tr></thead>
+                                    <tbody id="student-table-body"><tr><td colspan="5" class="text-center">No students found.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="mb-3">Manage Subjects</h4>
+                            <div id="subject-message-box" class="message-box" style="display: none;"></div>
+                            <form id="add-subject-form">
+                                <div class="form-group row-inputs">
+                                    <input type="text" id="subject-name" class="form-control" placeholder="Subject Name" required>
+                                    <input type="text" id="code" class="form-control" placeholder="Code (e.g., IT501)" required>
+                                </div>
+                                <div class="text-right mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Subject</button></div>
+                            </form>
+                            <hr>
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-striped table-sm">
+                                    <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Year</th><th>Sem</th><th>Actions</th></tr></thead>
+                                    <tbody id="subjects-table-body">
+                                        {% for subject in data.subjects %}
+                                        <tr data-subject-id="{{ subject.id }}">
+                                            <td class="subject-code">{{ subject.code }}</td><td class="subject-name">{{ subject.name }}</td>
+                                            <td class="subject-department">{{ subject.department }}</td><td class="subject-year">{{ subject.year }}</td>
+                                            <td class="subject-semester">{{ subject.semester }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info edit-subject-btn">Edit</button>
+                                                <button class="btn btn-sm btn-danger delete-subject-btn">Delete</button>
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr id="no-subjects-row"><td colspan="6" class="text-center">No subjects found.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="schedule-panel" role="tabpanel">
+                        <div id="attendance-filter-card" class="mb-4">
+                            <h4 class="mb-3">View Student Attendance</h4>
+                            <div id="filter-message-box" class="message-box" style="display: none;"></div>
+                            <form id="filter-attendance-form">
+                                <div class="form-group row-inputs">
+                                    <select name="department" id="filter-department" class="form-control" required>
+                                        <option value="">Select Department</option><option value="CSE">CSE</option><option value="IT">IT</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="ME">ME</option>
+                                    </select>
+                                    <select name="year" id="filter-year" class="form-control" required>
+                                        <option value="">Select Year</option><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option>
+                                    </select>
+                                    <select name="section" id="filter-section" class="form-control" required>
+                                        <option value="">Select Section</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                                    </select>
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="filter-date">Select Date</label>
+                                    <input type="date" id="filter-date" name="date" class="form-control" required>
+                                </div>
+                                <div class="text-right mt-3"><button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter Attendance</button></div>
+                            </form>
+                            <hr>
+                            <div id="attendance-results-container" class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-striped table-sm">
+                                    <thead><tr><th>Enrollment No</th><th>Student</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead>
+                                    <tbody id="attendance-table-body"><tr><td colspan="5" class="text-center">No data to display.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="routine-card">
+                            <h4 class="mb-3">Upload Routine</h4>
+                            <div class="alert alert-info py-2"><strong>CSV Format:</strong> <code>code,time_slot,day_of_week</code></div>
+                            <form action="{{ url_for('admin.upload_routine') }}" method="POST" enctype="multipart/form-data">
+                                <div class="form-group row-inputs">
+                                    <select name="department" class="form-control" required><option value="">Department</option><option value="CSE">CSE</option><option value="IT">IT</option></select>
+                                    <select name="year" class="form-control" required><option value="">Year</option><option value="1">1st</option><option value="2">2nd</option></select>
+                                    <select name="section" class="form-control" required><option value="">Section</option><option value="A">A</option><option value="B">B</option></select>
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="routineFile">Select CSV File</label>
+                                    <input type="file" id="routineFile" name="routine_file" class="form-control-file" accept=".csv" required>
+                                </div>
+                                <div class="text-right mt-3"><button type="submit" class="btn btn-action"><i class="fas fa-upload"></i> Upload Routine</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header"><h3>Publish a New Notice</h3></div>
+                <div class="card-body">
+                    <form action="{{ url_for('admin.add_notice') }}" method="POST">
+                        <div class="form-group mb-3"><label for="notice-title" class="form-label">Title</label><input type="text" id="notice-title" name="title" class="form-control" required></div>
+                        <div class="form-group mb-3"><label for="notice-content" class="form-label">Content</label><textarea id="notice-content" name="content" class="form-control" rows="3" required></textarea></div>
+                        <div class="text-end"><button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Publish</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>Recent Notices</h3></div>
+                <div class="card-body">
+                    <ul class="notices-list">
+                        {% for notice in data.recent_notices %}
+                        <li class="notice-item" data-notice-id="{{ notice.id }}">
+                            <h4>{{ notice.title }}</h4><p>{{ notice.content }}</p><span class="notice-date">{{ notice.date_published.strftime('%B %d, %Y') }}</span>
+                            <button class="delete-notice-btn">
+                                <div class="trash"><div class="top"><div class="paper"></div></div><div class="box"></div><div class="check"><svg viewBox="0 0 8 6"><polyline points="1 3.4 2.71428571 5 7 1"></polyline></svg></div></div><span>Delete</span>
+                            </button>
+                        </li>
+                        {% else %}
+                        <p class="text-center">No recent notices.</p>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editSubjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Edit Subject</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div id="edit-subject-message-box" class="message-box" style="display: none;"></div>
+                <form id="edit-subject-form">
+                    <input type="hidden" id="edit-subject-id">
+                    <div class="form-group mb-3"><label for="edit-subject-name">Subject Name</label><input type="text" class="form-control" id="edit-subject-name" required></div>
+                    <div class="form-group"><label for="edit-code">Code</label><input type="text" class="form-control" id="edit-code" required></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="save-subject-changes-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+{% endblock %}

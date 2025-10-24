@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Enrollment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+
+    <div class="auth-wrapper">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="onboarding-card" id="onboarding-card">
+            <div class="form-container">
+                <!-- CORRECTED: Set the form action to the correct student onboarding route -->
+                <form method="POST" action="{{ url_for('student.student_onboarding') }}" class="onboarding-form">
+                    
+                    <h1 class="onboarding-form-title">Verify Your Enrollment</h1>
+                    <p class="onboarding-form-subtitle">
+                        Please enter the enrollment number provided by your institution to link it to your new account.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="enrollment_no">Enrollment Number</label>
+                        <input type="text" id="enrollment_no" name="enrollment_no" placeholder="Enter your 11-digit enrollment no." required>
+                    </div>
+                    
+                    <button type="submit">
+                        <i class="fas fa-link"></i> Link & Continue
+                    </button>
+                    
+                    <a href="{{ url_for('auth.cancel_signup') }}" class="onboarding-link">Back to Sign In</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

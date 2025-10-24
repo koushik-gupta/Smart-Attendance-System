@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Beacons{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-broadcast-tower"></i> Manage Bluetooth Beacons</h2>
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>Register a New Beacon</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('admin.add_beacon') }}" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="beacon_uuid" class="form-label">Beacon UUID</label>
+                                <input type="text" name="beacon_uuid" class="form-control" placeholder="e.g., f7826da6-4fa2-4e98-8024-bc5b71e0893e" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="classroom_name" class="form-label">Classroom Name / Location</label>
+                                <input type="text" name="classroom_name" class="form-control" placeholder="e.g., Room G05 or Lab 3" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="location_description" class="form-label">Description (Optional)</label>
+                            <input type="text" name="location_description" class="form-control" placeholder="e.g., First floor, near library">
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Beacon</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4>Registered Beacons</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Beacon UUID</th>
+                                    <th>Classroom / Location</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for beacon in beacons %}
+                                <tr>
+                                    <td><code>{{ beacon.beacon_uuid }}</code></td>
+                                    <td>{{ beacon.classroom_name }}</td>
+                                    <td>{{ beacon.location_description }}</td>
+                                    <td class="text-end">
+                                        <form action="{{ url_for('admin.delete_beacon', beacon_id=beacon.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this beacon?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No beacons have been registered yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

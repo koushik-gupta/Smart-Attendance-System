@@ -1,0 +1,117 @@
+/* static/css/onboarding.css */
+
+/* Override specific styles from style.css for the onboarding page */
+
+/* Adjust the main container to be a centered card */
+.auth-wrapper {
+    display: flex;
+    flex-direction: column; /* FIX: Align children vertically */
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background: linear-gradient(to right, #e2e2e2, #c9d6ff); /* Ensure consistent background */
+}
+
+.onboarding-card {
+    background: #fff;
+    border-radius: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.35);
+    padding: 40px;
+    width: 100%;
+    max-width: 500px; /* Set a max-width for better control */
+    text-align: center;
+}
+
+/* Form elements within the onboarding card */
+.onboarding-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Add spacing between form elements */
+    width: 100%;
+}
+
+.onboarding-form-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    width: 100%;
+}
+
+.row-inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.row-inputs select {
+    flex: 1;
+}
+
+/* Ensure all input and select elements have consistent styling */
+.onboarding-form input,
+.onboarding-form select {
+    background: #eee;
+    border: 1px solid transparent;
+    padding: 12px 15px;
+    font-size: 14px;
+    border-radius: 8px;
+    width: 100%;
+    outline: none;
+    transition: border .2s, background .2s;
+}
+
+.onboarding-form input:focus,
+.onboarding-form select:focus {
+    border-color: #2da0a8;
+    background: #f9f9f9;
+}
+
+.onboarding-form button {
+    background: #2da0a8;
+    color: #fff;
+    font-size: 12px;
+    padding: 12px 45px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: background .3s;
+    width: 100%;
+}
+
+.onboarding-form a {
+    color: #333;
+    font-size: 13px;
+    text-decoration: none;
+    margin-top: 15px;
+    display: inline-block;
+    transition: color .3s;
+}
+.onboarding-form a:hover {
+    color: #2da0a8;
+}
+
+/* Flash message container styles */
+.flash-messages-container {
+  width: 100%;
+  max-width: 500px; /* Match the max-width of the card */
+  margin-bottom: 20px;
+  padding: 0 10px;
+}
+
+.alert {
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.alert-success { background-color: #C6F6D5; color: #2F855A; }
+.alert-warning { background-color: #FEEBC8; color: #9C4221; }
+.alert-danger { background-color: #FED7D7; color: #9B2C2C; }

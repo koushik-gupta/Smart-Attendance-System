@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Reports{% endblock %}
+
+{% block head_extra %}
+<!-- Add Chart.js for data visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .filter-card .form-label {
+        font-weight: 500;
+    }
+    #report-results-card {
+        display: none; /* Hidden by default */
+    }
+    .export-buttons {
+        display: none; /* Hidden by default */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Attendance Reports & Analytics</h2>
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Filter Card -->
+            <div class="card filter-card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-filter"></i> Filter Report Data</h4>
+                </div>
+                <div class="card-body">
+                    <form id="report-filter-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="date" id="start_date" name="start_date" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" id="end_date" name="end_date" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="department_id" class="form-label">Department</label>
+                                <select id="department_id" name="department_id" class="form-select">
+                                    <option value="">All Departments</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="subject_id" class="form-label">Subject</label>
+                                <select id="subject_id" name="subject_id" class="form-select">
+                                    <option value="">All Subjects</option>
+                                    {% for subject in subjects %}
+                                    <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="student_name" class="form-label">Student Name (Optional)</label>
+                                <input type="text" id="student_name" name="student_name" class="form-control" placeholder="Search by student name...">
+                            </div>
+                        </div>
+                        <div class="text-end mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Generate Report</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div id="report-results-card" class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>Report Results</h4>
+                    <div class="export-buttons">
+                        <a href="#" id="export-csv-btn" class="btn btn-success btn-sm"><i class="fas fa-file-csv"></i> Export CSV</a>
+                        <a href="#" id="export-pdf-btn" class="btn btn-danger btn-sm"><i class="fas fa-file-pdf"></i> Export PDF</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Chart Container -->
+                    <div class="mb-4">
+                        <h5>Attendance Status Overview</h5>
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                    <hr>
+                    <!-- Data Table -->
+                    <h5>Detailed Records</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Student Name</th>
+                                    <th>Enrollment No</th>
+                                    <th>Department</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body">
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script to pass Jinja2 URLs to the external JS file -->
+<script>
+    window.FETCH_REPORT_URL = "{{ url_for('admin.get_attendance_report') }}";
+    window.EXPORT_REPORT_URL_BASE = "{{ url_for('admin.export_report', export_type='_') }}".slice(0, -1); // Creates base URL like /reports/export/
+</script>
+<!-- Link to the new external JavaScript file -->
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

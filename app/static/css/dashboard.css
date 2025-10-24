@@ -1,0 +1,662 @@
+/* static/css/dashboard.css */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(to bottom, #d6eaff, #f4f6f9);
+    margin: 0;
+    padding: 0;
+}
+
+/* New Navbar Styles */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #2da0a8;
+    color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.nav-left, .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    text-decoration: none;
+}
+
+.nav-link {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: white;
+}
+
+.btn-nav {
+    padding: 8px 16px;
+    border: 2px solid white;
+    border-radius: 20px;
+    background-color: transparent;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-nav:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-delete {
+    background-color: #d93025;
+    border-color: #d93025;
+}
+
+.btn-delete:hover {
+    background-color: #c02a1e;
+    border-color: #c02a1e;
+}
+
+/* Main content wrapper to prevent content from touching the navbar */
+.main-content-wrapper {
+    padding: 20px;
+}
+
+/* Dashboard-specific styles */
+.dashboard-container {
+    padding: 0;
+}
+
+/* Flash message container */
+.flash-messages-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+.flash-messages-container .alert {
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 1rem;
+    margin-bottom: 15px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flash-messages-container .alert.alert-success {
+    background-color: #c3e6cb;
+    color: #155724;
+    border-color: #b1dfbb;
+}
+
+.flash-messages-container .alert.alert-warning {
+    background-color: #ffeeba;
+    color: #856404;
+    border-color: #ffcc95;
+}
+
+.flash-messages-container .alert.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+}
+
+.user-profile {
+    text-align: left;
+}
+
+.user-greeting {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2da0a8;
+    margin-bottom: 0.5rem;
+}
+
+.user-info {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+}
+
+/* Quick Stats */
+.quick-stats {
+    display: flex;
+    gap: 20px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.stat-card .icon {
+    font-size: 2rem;
+    color: #2da0a8;
+    margin-right: 1rem;
+}
+
+.stat-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+/* Main Content Layout */
+.main-content-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.col-md-8, .col-md-4 {
+    flex: 1;
+    min-width: 300px;
+}
+
+/* Cards */
+.card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.card-subtitle {
+    font-size: 1rem;
+    color: #999;
+}
+
+.message-box {
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 1rem;
+    text-align: center;
+}
+.message-box.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+.message-box.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Table styles */
+.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.schedule-table th, .schedule-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+.schedule-table th {
+    background-color: #f8f9fa;
+    color: #666;
+    font-weight: 600;
+}
+.schedule-table tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+.btn-action {
+    background-color: #2da0a8;
+    color: #fff;
+}
+.btn-action:hover {
+    background-color: #248a91;
+}
+.btn-action .fas {
+    margin-right: 8px;
+}
+.btn-primary {
+    background-color: #2da0a8;
+    color: #fff;
+}
+.btn-primary:hover {
+    background-color: #23858c;
+}
+.btn-danger {
+    background-color: #d93025;
+    color: #fff;
+}
+.btn-danger:hover {
+    background-color: #c02a1e;
+}
+
+/* Facial Recognition Video Card */
+.video-card {
+    text-align: center;
+}
+#video-feed {
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    height: auto;
+}
+
+/* Attendance Breakdown */
+.subject-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.subject-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.subject-name {
+    flex-basis: 40%;
+    font-weight: 500;
+    color: #444;
+}
+
+.attendance-bar-container {
+    flex-grow: 1;
+    background-color: #e9ecef;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.attendance-bar {
+    background-color: #2da0a8;
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+.percentage-label {
+    flex-basis: 10%;
+    text-align: right;
+    font-weight: 600;
+    color: #2da0a8;
+}
+
+/* Notices & Calendar */
+.notices-list, .calendar-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.notices-list li {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border: 1px solid #e9ecef;
+}
+
+.notices-list h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.notices-list p {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.notice-date {
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.calendar-list li {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.calendar-list li:last-child {
+    border-bottom: none;
+}
+
+.event-date {
+    background-color: #2da0a8;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-align: center;
+    margin-right: 15px;
+}
+
+.event-name {
+    margin: 0;
+    font-size: 1rem;
+    color: #555;
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    .quick-stats {
+        flex-direction: column;
+        margin-top: 1rem;
+    }
+    .stat-card {
+        justify-content: center;
+    }
+}
+
+/* NEW: Spacing for the navigation card */
+.navigation-card {
+    padding: 1rem 2rem !important;
+    margin-bottom: 20px;
+}
+
+/* NEW: Styles for Bootstrap 5 Tabs to make them visible and well-styled */
+.nav-tabs {
+    border-bottom: none; /* Remove default line */
+}
+
+.nav-tabs .nav-link {
+    border: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+    color: #495057;
+    margin-right: 5px;
+    border-radius: 0.375rem 0.375rem 0 0;
+    padding: 0.75rem 1.25rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: #cde2e4;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #fff;
+    border-bottom-color: #fff;
+    color: #2da0a8;
+    font-weight: 600;
+    border-color: #dee2e6;
+}
+
+.tab-content {
+    border: 1px solid #dee2e6;
+    border-top: none;
+    padding: 1.5rem;
+    border-radius: 0 0 0.375rem 0.375rem;
+}
+
+/* --- MODIFIED: Animated Delete Button & Hover Effect --- */
+
+.notice-item {
+    position: relative; /* Required for absolute positioning of the button */
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+}
+
+/* On hover, fade the direct children (h4, p, span) of the notice item */
+.notice-item:hover > *:not(.delete-notice-btn) {
+    opacity: 0.2;
+    transition: opacity 0.4s ease;
+}
+
+.delete-notice-btn {
+    --background: #e53935; /* Red color for delete */
+    --background-hover: #c62828;
+    --text: #fff;
+    --shadow: rgba(0, 9, 61, .2);
+    --paper: #FF8A80;
+    --paper-lines: #fff;
+    --trash: #fff;
+    --trash-lines: #E1E6F9;
+    --check: #fff;
+    --check-background: #4CAF50; /* Green for success checkmark */
+    
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* Center the button */
+    border: none;
+    outline: none;
+    background: none;
+    padding: 8px 12px;
+    border-radius: 7px;
+    min-width: 110px;
+    -webkit-appearance: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: var(--btn, var(--background));
+    box-shadow: 0 4px 8px var(--shadow);
+    transition: transform .3s, box-shadow .3s, background .3s, opacity .3s;
+    opacity: 0; /* Initially hidden */
+    visibility: hidden;
+    z-index: 10; /* Ensure button is on top of faded content */
+}
+
+.notice-item:hover .delete-notice-btn {
+    opacity: 1;
+    visibility: visible;
+}
+
+.delete-notice-btn span {
+    display: block;
+    font-size: 14px;
+    line-height: 25px;
+    font-weight: 600;
+    opacity: var(--span-opacity, 1);
+    transform: translateX(var(--span-x, 0)) translateZ(0);
+    transition: transform .4s ease var(--span-delay, .2s), opacity .3s ease var(--span-delay, .2s);
+}
+.delete-notice-btn .trash {
+    display: block;
+    position: relative;
+    left: -8px;
+    transform: translate(var(--trash-x, 0), var(--trash-y, 1px)) translateZ(0) scale(var(--trash-scale, .64));
+    transition: transform .5s;
+}
+.delete-notice-btn .trash:before,
+.delete-notice-btn .trash:after {
+    content: '';
+    position: absolute;
+    height: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--icon, var(--trash));
+    bottom: 100%;
+    transform-origin: 50% 6px;
+    transform: translate(var(--x, 3px), 2px) scaleY(var(--sy, .7)) rotate(var(--r, 0deg));
+    transition: transform .4s, background .3s;
+}
+.delete-notice-btn .trash:before { left: 1px; }
+.delete-notice-btn .trash:after { right: 1px; --x: -3px; }
+.delete-notice-btn .trash .top {
+    position: absolute;
+    overflow: hidden;
+    left: -4px;
+    right: -4px;
+    bottom: 100%;
+    height: 40px;
+    z-index: 1;
+    transform: translateY(2px);
+}
+.delete-notice-btn .trash .top:before,
+.delete-notice-btn .trash .top:after {
+    content: '';
+    position: absolute;
+    border-radius: 1px;
+    background: var(--icon, var(--trash));
+    width: var(--w, 12px);
+    height: var(--h, 2px);
+    left: var(--l, 8px);
+    bottom: var(--b, 5px);
+    transition: background .3s, transform .4s;
+}
+.delete-notice-btn .trash .top:after {
+    --w: 28px; --h: 2px; --l: 0; --b: 0;
+    transform: scaleX(var(--trash-line-scale, 1));
+}
+.delete-notice-btn .trash .top .paper {
+    width: 14px; height: 18px; background: var(--paper);
+    left: 7px; bottom: 0; border-radius: 1px;
+    position: absolute; transform: translateY(-16px); opacity: 0;
+}
+.delete-notice-btn .trash .top .paper:before,
+.delete-notice-btn .trash .top .paper:after {
+    content: ''; width: var(--w, 10px); height: 2px;
+    border-radius: 1px; position: absolute; left: 2px;
+    top: var(--t, 2px); background: var(--paper-lines);
+    transform: scaleY(.7); box-shadow: 0 9px 0 var(--paper-lines);
+}
+.delete-notice-btn .trash .top .paper:after { --t: 5px; --w: 7px; }
+.delete-notice-btn .trash .box {
+    width: 20px; height: 25px; border: 2px solid var(--icon, var(--trash));
+    border-radius: 1px 1px 4px 4px; position: relative;
+    overflow: hidden; z-index: 2; transition: border-color .3s;
+}
+.delete-notice-btn .trash .box:before {
+    content: ''; position: absolute; width: 4px;
+    height: var(--h, 20px); top: 0; left: var(--l, 50%);
+    background: var(--b, var(--trash-lines));
+    border-radius: 2px; margin-left: -2px;
+    transform: translateX(-3px) scale(.6);
+    box-shadow: 10px 0 0 var(--trash-lines);
+    opacity: var(--trash-lines-opacity, 1);
+    transition: transform .4s, opacity .4s;
+}
+.delete-notice-btn .trash .box:after {
+    content: ''; position: absolute; width: 4px;
+    height: 16px; top: 0; left: 1px; background: var(--paper);
+    transform: translate(-.5px, -16px) scaleX(.5);
+    box-shadow: 7px 0 0 var(--paper), 14px 0 0 var(--paper), 21px 0 0 var(--paper);
+}
+.delete-notice-btn .trash .check {
+    padding: 4px 3px; border-radius: 50%; background: var(--check-background);
+    position: absolute; left: 2px; top: 24px;
+    opacity: var(--check-opacity, 0);
+    transform: translateY(var(--check-y, 0)) scale(var(--check-scale, .2));
+    transition: transform var(--check-duration, .2s) ease var(--check-delay, 0s), opacity var(--check-duration-opacity, .2s) ease var(--check-delay, 0s);
+}
+.delete-notice-btn .trash .check svg {
+    width: 8px; height: 6px; display: block; fill: none;
+    stroke-width: 1.5; stroke-dasharray: 9px;
+    stroke-dashoffset: var(--check-offset, 9px); stroke-linecap: round;
+    stroke-linejoin: round; stroke: var(--check);
+    transition: stroke-dashoffset .4s ease var(--checkmark-delay, .4s);
+}
+.delete-notice-btn.delete {
+    --span-opacity: 0; --span-x: 16px; --span-delay: 0s;
+    --trash-x: 40px; --trash-y: 2px; --trash-scale: 1;
+    --trash-lines-opacity: 0; --trash-line-scale: 0;
+    --icon: #fff; --check-offset: 0; --check-opacity: 1;
+    --check-scale: 1; --check-y: 16px; --check-delay: 1.7s;
+    --checkmark-delay: 2.1s; --check-duration: .55s;
+    --check-duration-opacity: .3s;
+}
+.delete-notice-btn.delete .trash:before,
+.delete-notice-btn.delete .trash:after { --sy: 1; --x: 0; }
+.delete-notice-btn.delete .trash:before { --r: 40deg; }
+.delete-notice-btn.delete .trash:after { --r: -40deg; }
+.delete-notice-btn.delete .trash .top .paper { animation: paper 1.5s linear forwards .5s; }
+.delete-notice-btn.delete .trash .box:after { animation: cut 1.5s linear forwards .5s; }
+.delete-notice-btn:hover {
+    --btn: var(--background-hover);
+    --shadow-y: 5px; --shadow-blur: 9px;
+}
+.delete-notice-btn:active {
+    --shadow-y: 2px; --shadow-blur: 5px; --scale: .94;
+}
+@keyframes paper {
+    10%, 100% { opacity: 1; }
+    20% { transform: translateY(-16px); }
+    40% { transform: translateY(0); }
+    70%, 100% { transform: translateY(24px); }
+}
+@keyframes cut {
+    0%, 40% { transform: translate(-.5px, -16px) scaleX(.5); }
+    100% { transform: translate(-.5px, 24px) scaleX(.5); }
+}
